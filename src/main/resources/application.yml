@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: petmily
+  profiles:
+    default: local
+  datasource:
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  task:
+    execution:
+      pool:
+        core-size: 4
+        max-size: 8
+        queue-capacity: 100
+      thread-name-prefix: petmily-async-
+    scheduling:
+      pool:
+        size: 2
+      thread-name-prefix: petmily-schedule-
+---
+spring:
+  config:
+    activate:
+      on-profile: "oauth & !dev & !local"
+    import: classpath:application-local.yml

@@ -1,0 +1,8 @@
+spring:
+  config:
+    import: optional:file:./.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/petmily?allowPublicKeyRetrieval=true&sslMode=DISABLED}
+    username: ${DB_USER:petmily}
+server:
+  address: 127.0.0.1

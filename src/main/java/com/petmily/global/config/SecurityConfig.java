@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.petmily.global.response.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.http.HttpStatus;
+import com.petmily.global.exception.CommonErrorCode;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
@@ -12,11 +12,14 @@ import org.springframework.security.oauth2.server.resource.web.access.BearerToke
 import java.util.Base64;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -48,25 +51,23 @@ class SecurityConfig {
         return http.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/health", "/api/v1/health-checks").permitAll()
                 .requestMatchers("/api/health", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(server -> server.jwt(withDefaults())
                 .authenticationEntryPoint((request, response, ex) -> {
                     new BearerTokenAuthenticationEntryPoint().commence(request, response, ex);
-                    writeError(mapper, response, HttpStatus.UNAUTHORIZED);
+                    writeError(mapper, response, CommonErrorCode.UNAUTHORIZED);
                 })
                 .accessDeniedHandler((request, response, ex) -> {
                     new BearerTokenAccessDeniedHandler().handle(request, response, ex);
-                    writeError(mapper, response, HttpStatus.FORBIDDEN);
+                    writeError(mapper, response, CommonErrorCode.FORBIDDEN);
                 })).build();
     }
 
-    private void writeError(ObjectMapper mapper, HttpServletResponse response, HttpStatus status)
+    private void writeError(ObjectMapper mapper, HttpServletResponse response, CommonErrorCode status)
             throws IOException {
         response.setContentType("application/json");
-        mapper.writeValue(response.getOutputStream(), ApiResponse.failure(status.name(), status.getReasonPhrase()));
+        mapper.writeValue(response.getOutputStream(), ApiResponse.onFailure(status));
     }
 }
-
-

@@ -3,9 +3,18 @@ spring:
     name: petmily
   profiles:
     default: local
+  jackson:
+    time-zone: Asia/Seoul
+    serialization:
+      write-dates-as-timestamps: false
   datasource:
+    hikari:
+      data-source-properties:
+        forceConnectionTimeZoneToSession: true
     password: ${DB_PASSWORD}
   jpa:
+    properties:
+      hibernate.jdbc.time_zone: Asia/Seoul
     open-in-view: false
     hibernate:
       ddl-auto: validate

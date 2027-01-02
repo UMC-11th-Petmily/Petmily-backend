@@ -17,6 +17,8 @@ class LocalMySqlTest {
     @Test
     void localStartup(@Autowired JdbcTemplate jdbc, @Autowired TestRestTemplate http) {
         assertThat(jdbc.queryForObject("SELECT 1", Integer.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT TIMESTAMPDIFF(MINUTE, UTC_TIMESTAMP(), NOW())",
+            Integer.class)).isEqualTo(540);
         var response = http.getForEntity("/health", String.class);
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).contains("\"UP\"");
